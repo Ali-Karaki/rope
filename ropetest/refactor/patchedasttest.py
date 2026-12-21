@@ -1,13 +1,10 @@
 import itertools
-import sys
 import unittest
 from textwrap import dedent
 
 from rope.base import ast
 from rope.refactor import patchedast
 from ropetest import testutils
-
-NameConstant = "Name" if sys.version_info <= (3, 8) else "NameConstant"
 
 
 class PatchedASTTest(unittest.TestCase):
@@ -183,7 +180,6 @@ class PatchedASTTest(unittest.TestCase):
         checker.check_region("Assign", 0, len(source) - 1)
         checker.check_children("Assign", ["Name", " ", "=", " ", "Num"])
 
-    @testutils.only_for_versions_higher("3.6")
     def test_ann_assign_node_without_target(self):
         source = "a: List[int]\n"
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -191,7 +187,6 @@ class PatchedASTTest(unittest.TestCase):
         checker.check_region("AnnAssign", 0, len(source) - 1)
         checker.check_children("AnnAssign", ["Name", "", ":", " ", "Subscript"])
 
-    @testutils.only_for_versions_higher("3.6")
     def test_ann_assign_node_with_target(self):
         source = "a: int = 10\n"
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -220,7 +215,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_region("BoolOp", 0, len(source) - 1)
-        checker.check_children("BoolOp", [NameConstant, " ", "and", " ", NameConstant])
+        checker.check_children("BoolOp", ["NameConstant", " ", "and", " ", "NameConstant"])
 
     def test_matmult_node(self):
         source = "a @ b\n"
@@ -318,7 +313,6 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_children("Str", ['r"abc"'])
 
-    @testutils.only_for_versions_higher("3.6")
     def test_handling_format_strings_basic(self):
         source = '1 + f"abc{a}"\n'
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -373,7 +367,6 @@ class PatchedASTTest(unittest.TestCase):
         start = source.index("TP")
         checker.check_region("TypeVar", start, start + len("TP"))
 
-    @testutils.only_for_versions_higher("3.10")
     def test_handling_match_sequence_and_star(self):
         source = dedent("""\
             match x:
@@ -390,7 +383,6 @@ class PatchedASTTest(unittest.TestCase):
         checker.check_region("MatchSequence", start, start + len("[1, *rest]"))
         checker.check_children("MatchStar", ["*", "", "rest"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_handling_match_or_and_singleton(self):
         source = dedent("""\
             match x:
@@ -403,7 +395,6 @@ class PatchedASTTest(unittest.TestCase):
             "MatchOr", ["MatchValue", " ", "|", " ", "MatchSingleton"]
         )
 
-    @testutils.only_for_versions_higher("3.6")
     def test_handling_format_strings_with_implicit_join(self):
         source = '''"1" + rf'abc{a}' f"""xxx{b} """\n'''
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -414,7 +405,6 @@ class PatchedASTTest(unittest.TestCase):
         )
         checker.check_children("FormattedValue", ["{", "", "Name", "", "}"])
 
-    @testutils.only_for_versions_higher("3.6")
     def test_handling_format_strings_with_format_spec(self):
         source = 'f"abc{a:01}"\n'
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -424,7 +414,6 @@ class PatchedASTTest(unittest.TestCase):
             "FormattedValue", ["{", "", "Name", "", ":", "", "01", "", "}"]
         )
 
-    @testutils.only_for_versions_higher("3.6")
     def test_handling_format_strings_with_inner_format_spec(self):
         source = 'f"abc{a:{length}01}"\n'
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -435,7 +424,6 @@ class PatchedASTTest(unittest.TestCase):
             ["{", "", "Name", "", ":", "{", "Name", "}", "01", "", "}"],
         )
 
-    @testutils.only_for_versions_higher("3.6")
     def test_handling_format_strings_with_expression(self):
         source = 'f"abc{a + b}"\n'
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -485,7 +473,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_region("Assert", 0, len(source) - 1)
-        checker.check_children("Assert", ["assert", " ", NameConstant])
+        checker.check_children("Assert", ["assert", " ", "NameConstant"])
 
     def test_assert2(self):
         source = 'assert True, "error"\n'
@@ -493,7 +481,7 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_region("Assert", 0, len(source) - 1)
         checker.check_children(
-            "Assert", ["assert", " ", NameConstant, "", ",", " ", "Str"]
+            "Assert", ["assert", " ", "NameConstant", "", ",", " ", "Str"]
         )
 
     def test_aug_assign_node(self):
@@ -533,15 +521,6 @@ class PatchedASTTest(unittest.TestCase):
             "Call", ["Name", "", "(", "", "Num", "", ",", " ", "keyword", "", ")"]
         )
 
-    @testutils.only_for_versions_lower("3.5")
-    def test_call_func_and_star_args(self):
-        source = "f(1, *args)\n"
-        ast_frag = patchedast.get_patched_ast(source, True)
-        checker = _ResultChecker(self, ast_frag)
-        checker.check_children(
-            "Call", ["Name", "", "(", "", "Num", "", ",", " ", "*", "", "Name", "", ")"]
-        )
-
     def test_call_func_and_star_argspython35(self):
         source = "f(1, *args)\n"
         ast_frag = patchedast.get_patched_ast(source, True)
@@ -550,28 +529,11 @@ class PatchedASTTest(unittest.TestCase):
             "Call", ["Name", "", "(", "", "Num", "", ",", " ", "Starred", "", ")"]
         )
 
-    @testutils.only_for_versions_lower("3.5")
-    def test_call_func_and_only_dstar_args(self):
-        source = "f(**kwds)\n"
-        ast_frag = patchedast.get_patched_ast(source, True)
-        checker = _ResultChecker(self, ast_frag)
-        checker.check_children("Call", ["Name", "", "(", "", "**", "", "Name", "", ")"])
-
     def test_call_func_and_only_dstar_args_python35(self):
         source = "f(**kwds)\n"
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children("Call", ["Name", "", "(", "", "keyword", "", ")"])
-
-    @testutils.only_for_versions_lower("3.5")
-    def test_call_func_and_both_varargs_and_kwargs(self):
-        source = "f(*args, **kwds)\n"
-        ast_frag = patchedast.get_patched_ast(source, True)
-        checker = _ResultChecker(self, ast_frag)
-        checker.check_children(
-            "Call",
-            ["Name", "", "(", "", "*", "", "Name", "", ",", " ", "**", "", "Name", "", ")"],
-        )
 
     def test_call_func_and_both_varargs_and_kwargs_python35(self):
         source = "f(*args, **kwds)\n"
@@ -674,7 +636,6 @@ class PatchedASTTest(unittest.TestCase):
             ["def", " ", "f", "", "(", "", "arguments", "", ")", "", ":", "\n    ", "Pass"],
         )
 
-    @testutils.only_for_versions_higher("3.5")
     def test_async_function_node(self):
         source = dedent("""\
             async def f():
@@ -731,7 +692,7 @@ class PatchedASTTest(unittest.TestCase):
         checker.check_region("AsyncFunction", 0, len(source) - 1)
         checker.check_children(
             "AsyncFunction",
-            ["async", " ", "def", " ", "f", "", "(", "", "arguments", "", ")", " ", "->", " ", NameConstant, "", ":", "\n    ", "Pass"],
+            ["async", " ", "def", " ", "f", "", "(", "", "arguments", "", ")", " ", "->", " ", "NameConstant", "", ":", "\n    ", "Pass"],
         )
 
     def test_dict_node(self):
@@ -775,7 +736,6 @@ class PatchedASTTest(unittest.TestCase):
             ["for", " ", "Name", " ", "in", " ", "Call", "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
         )
 
-    @testutils.only_for_versions_higher("3.5")
     def test_async_for_node(self):
         source = dedent("""\
             async def foo():
@@ -792,7 +752,6 @@ class PatchedASTTest(unittest.TestCase):
             ["async", " ", "for", " ", "Name", " ", "in", " ", "Call", "", ":", "\n        ", "Pass", "\n    ", "else", "", ":", "\n        ", "Pass"],
         )
 
-    @testutils.only_for_versions_higher("3.8")
     def test_named_expr_node(self):
         source = dedent("""\
             if a := 10 == 10:
@@ -910,7 +869,7 @@ class PatchedASTTest(unittest.TestCase):
         checker.check_region("If", 0, len(source) - 1)
         checker.check_children(
             "If",
-            ["if", " ", NameConstant, "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
+            ["if", " ", "NameConstant", "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
         )
 
     def test_if_node2(self):
@@ -924,7 +883,7 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_region("If", 0, len(source) - 1)
         checker.check_children(
-            "If", ["if", " ", NameConstant, "", ":", "\n    ", "Pass", "\n", "If"]
+            "If", ["if", " ", "NameConstant", "", ":", "\n    ", "Pass", "\n", "If"]
         )
 
     def test_if_node_elif_without_space(self):
@@ -940,13 +899,13 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_region("If", 0, len(source) - 1)
         checker.check_children(
-            "If", ["if", "(", NameConstant, ")", ":", "\n    ", "Pass", "\n", "If"]
+            "If", ["if", "(", "NameConstant", ")", ":", "\n    ", "Pass", "\n", "If"]
         )
         elif_checker = _ResultChecker(self, ast_frag.body[0].orelse[0])
         elif_checker.check_region("If", 19, len(source) - 1)
         elif_checker.check_children(
             "If",
-            ["elif", "(", NameConstant, ")", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
+            ["elif", "(", "NameConstant", ")", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
         )
 
     def test_if_node3(self):
@@ -962,7 +921,7 @@ class PatchedASTTest(unittest.TestCase):
         checker.check_region("If", 0, len(source) - 1)
         checker.check_children(
             "If",
-            ["if", " ", NameConstant, "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "If"],
+            ["if", " ", "NameConstant", "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "If"],
         )
 
     def test_import_node(self):
@@ -989,7 +948,7 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_region("Lambda", 0, len(source) - 1)
         checker.check_children(
-            "Lambda", ["lambda", " ", "arguments", "", ":", " ", NameConstant]
+            "Lambda", ["lambda", " ", "arguments", "", ":", " ", "NameConstant"]
         )
         expected_child = ast.arg.__name__
         checker.check_children(
@@ -1014,7 +973,7 @@ class PatchedASTTest(unittest.TestCase):
         )
         checker.check_children(
             "comprehension",
-            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", NameConstant],
+            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", "NameConstant"],
         )
 
     def test_list_comp_node_with_multiple_comprehensions(self):
@@ -1028,7 +987,7 @@ class PatchedASTTest(unittest.TestCase):
         )
         checker.check_children(
             "comprehension",
-            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", NameConstant],
+            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", "NameConstant"],
         )
 
     def test_set_node(self):
@@ -1048,7 +1007,7 @@ class PatchedASTTest(unittest.TestCase):
         )
         checker.check_children(
             "comprehension",
-            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", NameConstant],
+            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", "NameConstant"],
         )
 
     def test_dict_comp_node(self):
@@ -1062,7 +1021,7 @@ class PatchedASTTest(unittest.TestCase):
         )
         checker.check_children(
             "comprehension",
-            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", NameConstant],
+            ["for", " ", "Name", " ", "in", " ", "Call", " ", "if", " ", "NameConstant"],
         )
 
     @testutils.only_for_versions_higher("3.15")
@@ -1083,12 +1042,8 @@ class PatchedASTTest(unittest.TestCase):
         source = "x = xs[0,:]\n"
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
-        if sys.version_info >= (3, 9):
-            checker.check_region("Tuple", 7, len(source) - 2)
-            checker.check_children("Tuple", ["Num", "", ",", "", "Slice"])
-        else:
-            checker.check_region("ExtSlice", 7, len(source) - 2)
-            checker.check_children("ExtSlice", ["Index", "", ",", "", "Slice"])
+        checker.check_region("Tuple", 7, len(source) - 2)
+        checker.check_children("Tuple", ["Num", "", ",", "", "Slice"])
 
     def test_simple_module_node(self):
         source = "pass\n"
@@ -1113,7 +1068,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children("Expr", ["BoolOp"])
-        checker.check_children("BoolOp", ["UnaryOp", " ", "or", " ", NameConstant])
+        checker.check_children("BoolOp", ["UnaryOp", " ", "or", " ", "NameConstant"])
 
     def test_raise_node_bare(self):
         source = "raise\n"
@@ -1143,7 +1098,7 @@ class PatchedASTTest(unittest.TestCase):
         """)
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
-        checker.check_children("Return", ["return", " ", NameConstant])
+        checker.check_children("Return", ["return", " ", "NameConstant"])
 
     def test_empty_return_node(self):
         source = dedent("""\
@@ -1172,11 +1127,7 @@ class PatchedASTTest(unittest.TestCase):
         source = "a[1]\n"
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
-        if sys.version_info >= (3, 9):
-            checker.check_children("Subscript", ["Name", "", "[", "", "Num", "", "]"])
-        else:
-            checker.check_children("Subscript", ["Name", "", "[", "", "Index", "", "]"])
-            checker.check_children("Index", ["Num"])
+        checker.check_children("Subscript", ["Name", "", "[", "", "Num", "", "]"])
 
     def test_tuple_node(self):
         source = "(1, 2)\n"
@@ -1195,7 +1146,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children(
-            "Tuple", ["(", "", "Tuple", "", ",", " ", NameConstant, "", ")"]
+            "Tuple", ["(", "", "Tuple", "", ",", " ", "NameConstant", "", ")"]
         )
 
     def test_tuple_with_complex_parentheses2(self):
@@ -1231,7 +1182,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children(
-            "Tuple", ["(", "", "Tuple", "", ",", " ", NameConstant, "", ")"]
+            "Tuple", ["(", "", "Tuple", "", ",", " ", "NameConstant", "", ")"]
         )
 
     def test_empty_tuple_node3(self):
@@ -1239,7 +1190,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children(
-            "Tuple", ["Tuple", "", ",", " ", NameConstant]
+            "Tuple", ["Tuple", "", ",", " ", "NameConstant"]
         )
 
     def test_yield_node(self):
@@ -1249,9 +1200,8 @@ class PatchedASTTest(unittest.TestCase):
         """)
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
-        checker.check_children("Yield", ["yield", " ", NameConstant])
+        checker.check_children("Yield", ["yield", " ", "NameConstant"])
 
-    @testutils.only_for_versions_higher("3.3")
     def test_yield_from_node(self):
         source = dedent("""\
             def f(lst):
@@ -1272,7 +1222,7 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_children(
             "While",
-            ["while", " ", NameConstant, "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
+            ["while", " ", "NameConstant", "", ":", "\n    ", "Pass", "\n", "else", "", ":", "\n    ", "Pass"],
         )
 
     def test_with_node(self):
@@ -1419,7 +1369,7 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children(
-            "IfExp", ["Num", " ", "if", " ", NameConstant, " ", "else", " ", "Num"]
+            "IfExp", ["Num", " ", "if", " ", "NameConstant", " ", "else", " ", "Num"]
         )
 
     def test_delete_node(self):
@@ -1427,36 +1377,6 @@ class PatchedASTTest(unittest.TestCase):
         ast_frag = patchedast.get_patched_ast(source, True)
         checker = _ResultChecker(self, ast_frag)
         checker.check_children("Delete", ["del", " ", "Name", "", ",", " ", "Name"])
-
-    @testutils.only_for_versions_lower("3.5")
-    def test_starargs_before_keywords_legacy(self):
-        source = "foo(*args, a=1)\n"
-        ast_frag = patchedast.get_patched_ast(source, True)
-        checker = _ResultChecker(self, ast_frag)
-        checker.check_children(
-            "Call",
-            ["Name", "", "(", "", "*", "", "Name", "", ",", " ", "keyword", "", ")"],
-        )
-
-    @testutils.only_for_versions_lower("3.5")
-    def test_starargs_in_keywords_legacy(self):
-        source = "foo(a=1, *args, b=2)\n"
-        ast_frag = patchedast.get_patched_ast(source, True)
-        checker = _ResultChecker(self, ast_frag)
-        checker.check_children(
-            "Call",
-            ["Name", "", "(", "", "keyword", "", ",", " ", "*", "", "Name", "", ",", " ", "keyword", "", ")"],
-        )
-
-    @testutils.only_for_versions_lower("3.5")
-    def test_starargs_after_keywords_legacy(self):
-        source = "foo(a=1, *args)\n"
-        ast_frag = patchedast.get_patched_ast(source, True)
-        checker = _ResultChecker(self, ast_frag)
-        checker.check_children(
-            "Call",
-            ["Name", "", "(", "", "keyword", "", ",", " ", "*", "", "Name", "", ")"],
-        )
 
     def test_starargs_before_keywords(self):
         source = "foo(*args, a=1)\n"
@@ -1492,7 +1412,6 @@ class PatchedASTTest(unittest.TestCase):
             "Call", ["Name", "", "(", "", "keyword", "", ",", " ", "Starred", "", ")"]
         )
 
-    @testutils.only_for_versions_higher("3.5")
     def test_await_node(self):
         source = dedent("""\
             async def f():
@@ -1502,7 +1421,6 @@ class PatchedASTTest(unittest.TestCase):
         checker = _ResultChecker(self, ast_frag)
         checker.check_children("Await", ["await", " ", "Call"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_constant_match_value(self):
         source = dedent("""\
             match x:
@@ -1516,7 +1434,6 @@ class PatchedASTTest(unittest.TestCase):
             "Num"
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_match_case_with_guard(self):
         source = dedent("""\
             match x:
@@ -1548,7 +1465,6 @@ class PatchedASTTest(unittest.TestCase):
             "Expr",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_class(self):
         source = dedent("""\
             match x:
@@ -1571,7 +1487,6 @@ class PatchedASTTest(unittest.TestCase):
             "Num"
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_wildcard(self):
         source = dedent("""\
             match x:
@@ -1585,7 +1500,6 @@ class PatchedASTTest(unittest.TestCase):
             "_"
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_or(self):
         source = dedent("""\
             match x:
@@ -1597,7 +1511,6 @@ class PatchedASTTest(unittest.TestCase):
         self.assert_single_case_match_block(checker, "MatchOr")
         checker.check_children("MatchOr", ["MatchValue", "", "|", "", "MatchValue"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_singleton_true(self):
         source = dedent("""\
             match x:
@@ -1609,7 +1522,6 @@ class PatchedASTTest(unittest.TestCase):
         self.assert_single_case_match_block(checker, "MatchSingleton")
         checker.check_children("MatchSingleton", ["True"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_singleton_none(self):
         source = dedent("""\
             match x:
@@ -1621,7 +1533,6 @@ class PatchedASTTest(unittest.TestCase):
         self.assert_single_case_match_block(checker, "MatchSingleton")
         checker.check_children("MatchSingleton", ["None"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_star_wildcard(self):
         source = dedent("""\
             match x:
@@ -1633,7 +1544,6 @@ class PatchedASTTest(unittest.TestCase):
         self.assert_single_case_match_block(checker, "MatchSequence")
         checker.check_children("MatchSequence", ["[", "", "MatchStar", "", "]"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_tail_capture(self):
         source = dedent("""\
             match x:
@@ -1647,7 +1557,6 @@ class PatchedASTTest(unittest.TestCase):
             "[", "", "MatchValue", "", ",", " ", "MatchValue", "", ",", " ", "MatchStar", "", "]",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_no_parens(self):
         source = dedent("""\
             match x:
@@ -1661,7 +1570,6 @@ class PatchedASTTest(unittest.TestCase):
             "MatchValue", "", ",", " ", "MatchValue",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_square_parens(self):
         source = dedent("""\
             match x:
@@ -1675,7 +1583,6 @@ class PatchedASTTest(unittest.TestCase):
             "[", "", "MatchValue", "", ",", " ", "MatchValue", "", "]",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_round_parens(self):
         source = dedent("""\
             match x:
@@ -1689,7 +1596,6 @@ class PatchedASTTest(unittest.TestCase):
             "(", "", "MatchValue", "", ",", " ", "MatchValue", "", ")",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_spaces_around_parens(self):
         source = dedent("""\
             match x:
@@ -1704,7 +1610,6 @@ class PatchedASTTest(unittest.TestCase):
             "(", "  ", "MatchValue", "", ",", " ", "MatchValue", "\n", ")",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_internal_parens(self):
         source = dedent("""\
             match x:
@@ -1718,7 +1623,6 @@ class PatchedASTTest(unittest.TestCase):
             "MatchSequence", "", ",", " ", "MatchSequence"
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_empty_round_parens(self):
         source = dedent("""\
             match x:
@@ -1730,7 +1634,6 @@ class PatchedASTTest(unittest.TestCase):
         self.assert_single_case_match_block(checker, "MatchSequence")
         checker.check_children("MatchSequence", ["( )"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_empty_square_parens(self):
         source = dedent("""\
             match x:
@@ -1742,7 +1645,6 @@ class PatchedASTTest(unittest.TestCase):
         self.assert_single_case_match_block(checker, "MatchSequence")
         checker.check_children("MatchSequence", ["[]"])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_star_and_value(self):
         source = dedent("""\
             match x:
@@ -1756,7 +1658,6 @@ class PatchedASTTest(unittest.TestCase):
             "MatchSequence", ["[", "", "MatchStar", "", ",", " ", "MatchValue", "", "]"]
         )
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_sequence_with_multibyte_unicode(self):
         source = dedent("""\
             match x:
@@ -1776,7 +1677,6 @@ class PatchedASTTest(unittest.TestCase):
             "*", "", "rest"
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_as_capture_pattern(self):
         source = dedent("""\
             match x:
@@ -1790,7 +1690,6 @@ class PatchedASTTest(unittest.TestCase):
             "myval"
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_as_capture_pattern_with_explicit_name(self):
         source = dedent("""\
             match x:
@@ -1808,7 +1707,6 @@ class PatchedASTTest(unittest.TestCase):
             "myval",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_class_simple_match_as_capture_pattern(self):
         source = dedent("""\
             match x:
@@ -1828,7 +1726,6 @@ class PatchedASTTest(unittest.TestCase):
             ")",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_class_named_argument(self):
         source = dedent("""\
             match x:
@@ -1860,7 +1757,6 @@ class PatchedASTTest(unittest.TestCase):
             ")",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_class_match_as_capture_pattern_with_explicit_name(self):
         source = dedent("""\
             match x:
@@ -1887,7 +1783,6 @@ class PatchedASTTest(unittest.TestCase):
             ")",
         ])
 
-    @testutils.only_for_versions_higher("3.10")
     def test_match_node_with_match_mapping_match_as(self):
         source = dedent("""\
             match x:

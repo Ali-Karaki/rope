@@ -222,7 +222,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_function_with_posonlyargs(self):
         code = dedent("""\
             def a_func(a_var, /, b):
@@ -976,7 +975,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.6")
     def test_extract_variable_f_string(self):
         code = dedent("""\
             foo(f"abc {a_var} def", 10)
@@ -1279,7 +1277,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.6")
     def test_extract_method_f_string_extract_method(self):
         code = dedent("""\
             def func(a_var):
@@ -1297,7 +1294,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.6")
     def test_extract_method_f_string_extract_method_complex_expression(self):
         code = dedent("""\
             def func(a_var):
@@ -1321,7 +1317,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.6")
     def test_extract_method_f_string_false_comment(self):
         code = dedent("""\
             def func(a_var):
@@ -1340,7 +1335,6 @@ class ExtractMethodTest(unittest.TestCase):
         self.assertEqual(expected, refactored)
 
     @unittest.expectedFailure
-    @testutils.only_for_versions_higher("3.6")
     def test_extract_method_f_string_false_format_value_in_regular_string(self):
         code = dedent("""\
             def func(a_var):
@@ -2369,7 +2363,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_function_statement_with_inline_assignment_in_condition(self):
         code = dedent("""\
             def foo(a):
@@ -2391,7 +2384,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_function_expression_with_inline_assignment_in_condition(self):
         code = dedent("""\
             def foo(a):
@@ -2415,7 +2407,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_function_expression_with_inline_assignment_complex(self):
         code = dedent("""\
             def foo(a):
@@ -2441,7 +2432,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_function_expression_with_inline_assignment_in_inner_expression(
         self,
     ):
@@ -2476,7 +2466,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.5")
     def test_extract_async_function(self):
         code = dedent("""\
             async def my_func(my_list):
@@ -2498,7 +2487,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.5")
     def test_extract_inner_async_function(self):
         code = dedent("""\
             def my_func(my_list):
@@ -2522,7 +2510,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.5")
     def test_extract_around_inner_async_function(self):
         code = dedent("""\
             def my_func(lst):
@@ -2545,7 +2532,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.5")
     def test_extract_refactor_around_async_for_loop(self):
         code = dedent("""\
             async def my_func(my_list):
@@ -2610,7 +2596,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.5")
     def test_extract_await_expression(self):
         code = dedent("""\
             async def my_func(my_list):
@@ -3185,7 +3170,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extraction_one_line_with_global_variable(self):
         code = dedent("""\
             g = None
@@ -3222,7 +3206,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extraction_one_line_with_global_variable_has_postread(self):
         code = dedent("""\
             g = None
@@ -3350,7 +3333,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extraction_one_line_with_nonlocal_variable(self):
         code = dedent("""\
             def outer():
@@ -3389,7 +3371,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extraction_one_line_with_nonlocal_variable_has_postread(self):
         code = dedent("""\
             def outer():
@@ -3483,7 +3464,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_method_async_with_simple(self):
         code = dedent("""\
             async def afunc():
@@ -3502,7 +3482,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.8")
     def test_extract_method_containing_async_with(self):
         code = dedent("""\
             async def afunc():
@@ -3521,7 +3500,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.10")
     def test_extract_method_containing_structural_pattern_match(self):
         code = dedent("""\
             match var:
@@ -3545,7 +3523,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.10")
     def test_extract_method_containing_structural_pattern_match_2(self):
         code = dedent("""\
             def foo():
@@ -3566,7 +3543,6 @@ class ExtractMethodTest(unittest.TestCase):
         """)
         self.assertEqual(expected, refactored)
 
-    @testutils.only_for_versions_higher("3.10")
     def test_extract_method_containing_structural_pattern_match_3(self):
         code = dedent("""\
             def foo():
